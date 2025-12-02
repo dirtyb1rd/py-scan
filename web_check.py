@@ -40,7 +40,7 @@ def test_web_security(url: str):
                     print(f"  [!] potentially exposed: {file_url} (200 OK)")
                 else:
                     print(f"  [safe] {p} returned {f_resp.status_code}")
-            except:
+            except Exception:
                 print(f"  [error] could not check {p}")
 
     except Exception as e:
