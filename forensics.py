@@ -1,4 +1,5 @@
 import re
+import string
 from PIL import Image, ExifTags
 
 
@@ -32,3 +33,29 @@ def scan_pii(path: str):
         print(f"found {len(ips)} ips:")
         for i in ips:
             print(f"  {i}")
+
+
+def get_strings(path: str, min_len: int = 4) -> None:
+    """extract printable ascii strings from binary files"""
+    printable = set(string.printable) - set(string.whitespace) | {" "}
+
+    with open(path, "rb") as f:
+        result = []
+        current = []
+
+        for byte in f.read():
+            char = chr(byte)
+            if char in printable:
+                current.append(char)
+            else:
+                if len(current) >= min_len:
+                    result.append("".join(current))
+                current = []
+
+        # catch any remaining string at end of file
+        if len(current) >= min_len:
+            result.append("".join(current))
+
+    print(f"found {len(result)} strings (min length {min_len}):")
+    for s in result:
+        print(f"  {s}")
