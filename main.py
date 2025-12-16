@@ -1,9 +1,10 @@
 import typer
 from scanner import scan_url
-from web_check import test_web_security
+from web_check import check_web_security
 from forensics import extract_exif, scan_pii, get_strings
 from dns_recon import resolve_dns
 from port_scanner import scan_ports as scan_ports_func
+from network import icmp_ping, tcp_syn_scan, craft_packet
 
 app = typer.Typer()
 forensics_app = typer.Typer()
@@ -18,7 +19,7 @@ def scan(url: str):
 @app.command()
 def test_web(url: str):
     """check security headers and sensitive files"""
-    test_web_security(url)
+    check_web_security(url)
 
 
 @forensics_app.command()
@@ -35,13 +36,13 @@ def pii(path: str):
 
 @forensics_app.command()
 def strings(path: str, min_len: int = 4):
-    """extract printable strings from binary files"""
+    """extract printable strings (4+ chars) from binary files"""
     get_strings(path, min_len)
 
 
 @app.command()
 def dns(domain: str):
-    """perform dns reconnaissance on a domain"""
+    """perform basic dns reconnaissance on a domain"""
     resolve_dns(domain)
 
 
@@ -49,6 +50,25 @@ def dns(domain: str):
 def scan_ports(target: str):
     """scan common tcp ports on target"""
     scan_ports_func(target)
+
+
+@app.command()
+def ping(target: str, count: int = 4):
+    """send icmp echo requests to target"""
+    icmp_ping(target, count)
+
+
+@app.command()
+def syn_scan(target: str, ports: str = "80,443,22"):
+    """tcp syn scan on specified ports (comma-separated)"""
+    port_list = [int(p.strip()) for p in ports.split(",")]
+    tcp_syn_scan(target, port_list)
+
+
+@app.command()
+def craft(spec: str):
+    """craft and send custom packet (e.g. \"IP(dst='8.8.8.8')/TCP(dport=80)\")"""
+    craft_packet(spec)
 
 
 app.add_typer(forensics_app, name="forensics")

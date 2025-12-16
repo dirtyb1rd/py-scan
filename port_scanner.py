@@ -19,12 +19,12 @@ def load_port_data() -> dict[int, str]:
         return {}
 
 
-def scan_ports(target: str, ports: list[int] = None) -> None:
+def scan_ports(target: str, ports: list[int] | None = None) -> None:
     """tcp connect scanner with service lookup"""
     port_map = load_port_data()
 
     if ports is None:
-        # scan all ports in our common list if none provided
+        # scan all ports in ./data/ports.json if none provided
         ports = sorted(port_map.keys())
 
     print(f"[+] scanning {len(ports)} common ports on: {target}")

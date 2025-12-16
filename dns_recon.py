@@ -15,6 +15,8 @@ def resolve_dns(domain: str) -> None:
         if alias:
             print(f"  aliases: {', '.join(alias)}")
 
+    # networking exception raised when there is an address-related
+    # error during name resolution
     except socket.gaierror:
         print(f"  [!] could not resolve {domain}")
     except Exception as e:

@@ -1,5 +1,8 @@
 from unittest.mock import mock_open, patch, MagicMock
+from pathlib import Path
 from forensics import scan_pii, get_strings, extract_exif
+
+ASSETS_DIR = Path(__file__).parent.parent / "assets"
 
 
 def test_scan_pii_emails(capsys):
@@ -49,16 +52,13 @@ def test_get_strings_min_length(capsys):
 
 
 def test_extract_exif_with_data(mocker, capsys):
-    """test exif extraction with valid data"""
+    """test exif extraction with mocked data"""
     mock_image = MagicMock()
     mock_exif = {271: "Canon", 272: "EOS"}
     mock_image.getexif.return_value = mock_exif
 
     mocker.patch("PIL.Image.open", return_value=mock_image)
-    mocker.patch(
-        "PIL.ExifTags.TAGS.get",
-        side_effect=lambda k, d: {271: "Make", 272: "Model"}.get(k, d),
-    )
+    mocker.patch("PIL.ExifTags.TAGS", {271: "Make", 272: "Model"})
 
     extract_exif("test.jpg")
 
@@ -78,3 +78,24 @@ def test_extract_exif_no_data(mocker, capsys):
 
     captured = capsys.readouterr()
     assert "no exif found" in captured.out
+
+
+def test_extract_exif_with_real_image(capsys):
+    """test exif extraction with real image from assets"""
+    test_img = ASSETS_DIR / "test-img-1.jpg"
+    extract_exif(str(test_img))
+
+    captured = capsys.readouterr()
+    # just verify it runs without error and produces output
+    assert "ExifOffset" in captured.out or "no exif found" in captured.out
+
+
+def test_get_strings_with_real_image(capsys):
+    """test string extraction from real image file"""
+    test_img = ASSETS_DIR / "test-img-1.jpg"
+    get_strings(str(test_img), min_len=4)
+
+    captured = capsys.readouterr()
+    # images contain JFIF header and other strings
+    assert "found" in captured.out
+    assert "strings" in captured.out

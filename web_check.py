@@ -1,7 +1,7 @@
 import requests
 
 
-def test_web_security(url: str):
+def check_web_security(url: str):
     """check security headers and sensitive files"""
     print(f"[+] testing security for {url}")
 

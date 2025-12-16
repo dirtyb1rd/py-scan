@@ -6,7 +6,8 @@ dependencies = [
     "requests==2.32.5",
     "beautifulsoup4==4.14.2",
     "typer==0.19.2",
-    "Pillow==12.0.0"
+    "pillow==12.0.0",
+    "scapy==2.6.1",
 ]
 [project.optional-dependencies]
 dev = [
@@ -19,7 +20,7 @@ dev = [
     "types-beautifulsoup4==4.12.0.20250516"
 ]
 [tool.setuptools]
-py-modules = ["main", "scanner", "web_check", "forensics", "dns_recon", "port_scanner"]
+py-modules = ["main", "scanner", "web_check", "forensics", "dns_recon", "port_scanner", "network"]
 # avoid errors from build artifacts
 [tool.mypy]
 python_version = "3.13"

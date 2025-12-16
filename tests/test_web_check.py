@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock
-from web_check import test_web_security
+from web_check import check_web_security
 
 
 def test_web_security_headers_present(mocker, capsys):
@@ -12,7 +12,7 @@ def test_web_security_headers_present(mocker, capsys):
 
     mocker.patch("requests.get", return_value=mock_resp)
 
-    test_web_security("http://example.com")
+    check_web_security("http://example.com")
 
     captured = capsys.readouterr()
     assert "[FOUND] X-Frame-Options" in captured.out
@@ -30,7 +30,7 @@ def test_web_security_exposed_file(mocker, capsys):
 
     mocker.patch("requests.get", side_effect=[mock_main_resp, mock_file_resp])
 
-    test_web_security("http://example.com")
+    check_web_security("http://example.com")
 
     captured = capsys.readouterr()
     assert "[!] potentially exposed" in captured.out
@@ -47,7 +47,7 @@ def test_web_security_safe_file(mocker, capsys):
 
     mocker.patch("requests.get", side_effect=[mock_main_resp, mock_file_resp])
 
-    test_web_security("http://example.com")
+    check_web_security("http://example.com")
 
     captured = capsys.readouterr()
     assert "[safe]" in captured.out
@@ -57,7 +57,7 @@ def test_web_security_connection_error(mocker, capsys):
     """test handling of connection errors"""
     mocker.patch("requests.get", side_effect=Exception("connection failed"))
 
-    test_web_security("http://example.com")
+    check_web_security("http://example.com")
 
     captured = capsys.readouterr()
     assert "error connecting to target" in captured.out
