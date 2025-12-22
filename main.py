@@ -5,6 +5,7 @@ from modes.forensics import extract_exif, scan_pii, get_strings
 from modes.dns_recon import resolve_dns
 from modes.port_scanner import scan_ports as scan_ports_func
 from modes.network import icmp_ping, tcp_syn_scan, craft_packet
+from modes.brute import ssh_brute, smb_brute, generate_wordlist, quick_check
 
 app = typer.Typer()
 forensics_app = typer.Typer()
@@ -69,6 +70,44 @@ def syn_scan(target: str, ports: str = "80,443,22"):
 def craft(spec: str):
     """craft and send custom packet (e.g. \"IP(dst='8.8.8.8')/TCP(dport=80)\")"""
     craft_packet(spec)
+
+
+@app.command()
+def brute_ssh(
+    host: str,
+    users: str,
+    passwords: str,
+    port: int = 22,
+    delay: float = 1.0,
+    stop_on_success: bool = False,
+):
+    """brute force ssh with userlist and password list"""
+    ssh_brute(host, users, passwords, port, delay, stop_on_success)
+
+
+@app.command()
+def brute_smb(
+    host: str,
+    users: str,
+    passwords: str,
+    port: int = 445,
+    delay: float = 1.0,
+    stop_on_success: bool = False,
+):
+    """brute force smb with userlist and password list"""
+    smb_brute(host, users, passwords, port, delay, stop_on_success)
+
+
+@app.command()
+def wordlist(base: str, output: str, patterns: str = "123,!,2024,2025"):
+    """generate mutated wordlist from base words"""
+    generate_wordlist(base, output, patterns)
+
+
+@app.command()
+def quick_check_services(target: str):
+    """quick service reconnaissance to identify open ports"""
+    quick_check(target)
 
 
 app.add_typer(forensics_app, name="forensics")

@@ -5,7 +5,7 @@ from pathlib import Path
 
 def load_port_data() -> dict[int, str]:
     """load port-to-service mapping from json"""
-    data_path = Path(__file__).parent / "data" / "ports.json"
+    data_path = Path(__file__).parent.parent / "data" / "ports.json"
     try:
         with open(data_path, "r") as f:
             raw_data = json.load(f)

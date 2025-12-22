@@ -13,6 +13,7 @@ py-scan/
 │   ├── forensics.py    # EXIF & PII analysis
 │   ├── dns_recon.py    # DNS reconnaissance
 │   ├── port_scanner.py # TCP port scanning
+│   ├── brute.py        # SSH Brute force
 │   └── network.py      # Packet crafting (scapy)
 └── tests/           # Test suite
 ```
@@ -39,6 +40,9 @@ py-scan/
     - `python3 main.py scan-ports 127.0.0.1`
 
 ### Packet Crafting (requires root)
+
+>May need to re-run the setup commands with sudo for this to work.
+
 8. Ping target with ICMP:
     - `sudo python3 main.py ping 8.8.8.8`
 9. TCP SYN scan (raw sockets):
@@ -47,14 +51,29 @@ py-scan/
     - `sudo python3 main.py craft "IP(dst='8.8.8.8')/ICMP()"`
     - `sudo python3 main.py craft "IP(dst='1.1.1.1')/TCP(dport=80)"`
 
+### Brute Force (requires targets)
+**Security Warning**: Only use on systems you own or have explicit permission to test
+
+11. SSH brute force:
+    - `python3 main.py brute-ssh 192.168.1.10 users.txt pass.txt --delay 1 --stop-on-success`
+
+12. SMB brute force:
+    - `python3 main.py brute-smb 192.168.1.10 users.txt pass.txt --delay 0.5`
+
+13. Generate wordlist:
+    - `python3 main.py wordlist "admin,root,user" output.txt --patterns "123,\!,2024"`
+
+14. Quick service reconnaissance:
+    - `python3 main.py quick-check-services 192.168.1.10`
+
 ### Forensics
-8. Extract EXIF data:
+15. Extract EXIF data:
     - `python3 main.py forensics exif assets/test-img-1.jpg`
     - `python3 main.py forensics exif assets/test-img-2.jpg`
-9. Scan for PII:
+16. Scan for PII:
     - `python3 main.py forensics pii assets/test-txt-1.txt`
     - `python3 main.py forensics pii assets/test-txt-2.txt`
-10. Extract strings from binary:
+17. Extract strings from binary:
     - `python3 main.py forensics strings assets/test-img-1.jpg | head`
     - `python3 main.py forensics strings assets/test-img-2.jpg | head`
 
