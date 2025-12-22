@@ -1,6 +1,6 @@
 from unittest.mock import mock_open, patch, MagicMock
 from pathlib import Path
-from forensics import scan_pii, get_strings, extract_exif
+from modes.forensics import scan_pii, get_strings, extract_exif
 
 ASSETS_DIR = Path(__file__).parent.parent / "assets"
 

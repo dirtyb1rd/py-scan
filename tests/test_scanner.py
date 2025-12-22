@@ -1,6 +1,6 @@
 # dont need to import pytest for current simple use cases
 # import pytest
-from scanner import extract_links
+from modes.scanner import extract_links
 
 
 def test_extract_links_empty():

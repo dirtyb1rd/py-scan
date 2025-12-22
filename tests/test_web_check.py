@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock
-from web_check import check_web_security
+from modes.web_check import check_web_security
 
 
 def test_web_security_headers_present(mocker, capsys):

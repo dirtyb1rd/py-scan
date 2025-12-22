@@ -1,10 +1,10 @@
 import typer
-from scanner import scan_url
-from web_check import check_web_security
-from forensics import extract_exif, scan_pii, get_strings
-from dns_recon import resolve_dns
-from port_scanner import scan_ports as scan_ports_func
-from network import icmp_ping, tcp_syn_scan, craft_packet
+from modes.scanner import scan_url
+from modes.web_check import check_web_security
+from modes.forensics import extract_exif, scan_pii, get_strings
+from modes.dns_recon import resolve_dns
+from modes.port_scanner import scan_ports as scan_ports_func
+from modes.network import icmp_ping, tcp_syn_scan, craft_packet
 
 app = typer.Typer()
 forensics_app = typer.Typer()

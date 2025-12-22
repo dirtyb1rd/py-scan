@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock
-import network
+from modes import network
 
 
 class TestParseIpHeader:
@@ -207,21 +207,21 @@ class TestIcmpPing:
 
     def test_ping_no_root(self, mocker, capsys):
         """test ping without root privileges"""
-        mocker.patch("network._check_root", return_value=False)
+        mocker.patch("modes.network._check_root", return_value=False)
         network.icmp_ping("8.8.8.8", count=1)
         captured = capsys.readouterr()
         assert "requires root privileges" in captured.out
 
     def test_ping_success(self, mocker, capsys):
         """test successful ping with response"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_resp = MagicMock()
         mock_resp.src = "8.8.8.8"
         mock_resp.ttl = 64
         mock_resp.haslayer = MagicMock(return_value=False)
 
-        mocker.patch("network.sr1", return_value=mock_resp)
+        mocker.patch("modes.network.sr1", return_value=mock_resp)
 
         network.icmp_ping("8.8.8.8", count=1)
         captured = capsys.readouterr()
@@ -230,8 +230,8 @@ class TestIcmpPing:
 
     def test_ping_timeout(self, mocker, capsys):
         """test ping with timeout"""
-        mocker.patch("network._check_root", return_value=True)
-        mocker.patch("network.sr1", return_value=None)
+        mocker.patch("modes.network._check_root", return_value=True)
+        mocker.patch("modes.network.sr1", return_value=None)
 
         network.icmp_ping("192.0.2.1", count=1)
         captured = capsys.readouterr()
@@ -239,8 +239,8 @@ class TestIcmpPing:
 
     def test_ping_error(self, mocker, capsys):
         """test ping with error"""
-        mocker.patch("network._check_root", return_value=True)
-        mocker.patch("network.sr1", side_effect=Exception("network error"))
+        mocker.patch("modes.network._check_root", return_value=True)
+        mocker.patch("modes.network.sr1", side_effect=Exception("network error"))
 
         network.icmp_ping("invalid", count=1)
         captured = capsys.readouterr()
@@ -248,7 +248,7 @@ class TestIcmpPing:
 
     def test_ping_scapy_not_available(self, mocker, capsys):
         """test ping when scapy not available"""
-        mocker.patch("network.SCAPY_AVAILABLE", False)
+        mocker.patch("modes.network.SCAPY_AVAILABLE", False)
         network.icmp_ping("8.8.8.8")
         captured = capsys.readouterr()
         assert "scapy not installed" in captured.out
@@ -259,22 +259,22 @@ class TestTcpSynScan:
 
     def test_syn_scan_no_root(self, mocker, capsys):
         """test syn scan without root privileges"""
-        mocker.patch("network._check_root", return_value=False)
+        mocker.patch("modes.network._check_root", return_value=False)
         network.tcp_syn_scan("127.0.0.1", [80])
         captured = capsys.readouterr()
         assert "requires root privileges" in captured.out
 
     def test_syn_scan_open_port(self, mocker, capsys):
         """test syn scan detecting open port"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_resp = MagicMock()
         mock_resp.haslayer = MagicMock(return_value=True)
         mock_resp.__getitem__ = MagicMock(return_value=MagicMock(flags="SA"))
 
-        mocker.patch("network.sr1", return_value=mock_resp)
-        mocker.patch("network.IP")
-        mocker.patch("network.TCP")
+        mocker.patch("modes.network.sr1", return_value=mock_resp)
+        mocker.patch("modes.network.IP")
+        mocker.patch("modes.network.TCP")
 
         network.tcp_syn_scan("127.0.0.1", [80])
         captured = capsys.readouterr()
@@ -282,13 +282,13 @@ class TestTcpSynScan:
 
     def test_syn_scan_closed_port(self, mocker, capsys):
         """test syn scan detecting closed port"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_resp = MagicMock()
         mock_resp.haslayer = MagicMock(return_value=True)
         mock_resp.__getitem__ = MagicMock(return_value=MagicMock(flags="RA"))
 
-        mocker.patch("network.sr1", return_value=mock_resp)
+        mocker.patch("modes.network.sr1", return_value=mock_resp)
 
         network.tcp_syn_scan("127.0.0.1", [443])
         captured = capsys.readouterr()
@@ -296,8 +296,8 @@ class TestTcpSynScan:
 
     def test_syn_scan_filtered_port(self, mocker, capsys):
         """test syn scan with no response (filtered)"""
-        mocker.patch("network._check_root", return_value=True)
-        mocker.patch("network.sr1", return_value=None)
+        mocker.patch("modes.network._check_root", return_value=True)
+        mocker.patch("modes.network.sr1", return_value=None)
 
         network.tcp_syn_scan("127.0.0.1", [22])
         captured = capsys.readouterr()
@@ -305,7 +305,7 @@ class TestTcpSynScan:
 
     def test_syn_scan_multiple_ports(self, mocker, capsys):
         """test syn scan with multiple ports"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         def mock_sr1(pkt, **kwargs):
             mock = MagicMock()
@@ -316,7 +316,7 @@ class TestTcpSynScan:
                 mock.__getitem__ = MagicMock(return_value=MagicMock(flags="RA"))
             return mock
 
-        mocker.patch("network.sr1", side_effect=mock_sr1)
+        mocker.patch("modes.network.sr1", side_effect=mock_sr1)
 
         network.tcp_syn_scan("127.0.0.1", [80, 443])
         captured = capsys.readouterr()
@@ -324,8 +324,8 @@ class TestTcpSynScan:
 
     def test_syn_scan_error(self, mocker, capsys):
         """test syn scan with error on one port"""
-        mocker.patch("network._check_root", return_value=True)
-        mocker.patch("network.sr1", side_effect=Exception("send error"))
+        mocker.patch("modes.network._check_root", return_value=True)
+        mocker.patch("modes.network.sr1", side_effect=Exception("send error"))
 
         network.tcp_syn_scan("127.0.0.1", [80])
         captured = capsys.readouterr()
@@ -337,14 +337,14 @@ class TestCraftPacket:
 
     def test_craft_no_root(self, mocker, capsys):
         """test craft without root privileges"""
-        mocker.patch("network._check_root", return_value=False)
+        mocker.patch("modes.network._check_root", return_value=False)
         network.craft_packet("IP(dst='8.8.8.8')/ICMP()")
         captured = capsys.readouterr()
         assert "requires root privileges" in captured.out
 
     def test_craft_icmp_packet(self, mocker, capsys):
         """test crafting icmp packet"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_pkt = MagicMock()
         mock_pkt.summary.return_value = "IP / ICMP"
@@ -354,9 +354,9 @@ class TestCraftPacket:
         mock_resp.src = "8.8.8.8"
         mock_resp.haslayer = MagicMock(return_value=False)
 
-        mocker.patch("network.IP", return_value=mock_pkt)
-        mocker.patch("network.ICMP", return_value=MagicMock())
-        mocker.patch("network.sr1", return_value=mock_resp)
+        mocker.patch("modes.network.IP", return_value=mock_pkt)
+        mocker.patch("modes.network.ICMP", return_value=MagicMock())
+        mocker.patch("modes.network.sr1", return_value=mock_resp)
 
         network.craft_packet("IP(dst='8.8.8.8')/ICMP()")
         captured = capsys.readouterr()
@@ -364,7 +364,7 @@ class TestCraftPacket:
 
     def test_craft_tcp_packet(self, mocker, capsys):
         """test crafting tcp packet"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_tcp = MagicMock()
         mock_pkt = MagicMock()
@@ -376,9 +376,9 @@ class TestCraftPacket:
         mock_resp.haslayer = MagicMock(return_value=True)
         mock_resp.__getitem__ = MagicMock(return_value=MagicMock(flags="SA"))
 
-        mocker.patch("network.IP", return_value=mock_pkt)
-        mocker.patch("network.TCP", return_value=mock_tcp)
-        mocker.patch("network.sr1", return_value=mock_resp)
+        mocker.patch("modes.network.IP", return_value=mock_pkt)
+        mocker.patch("modes.network.TCP", return_value=mock_tcp)
+        mocker.patch("modes.network.sr1", return_value=mock_resp)
 
         network.craft_packet("IP(dst='1.1.1.1')/TCP(dport=80)")
         captured = capsys.readouterr()
@@ -386,15 +386,15 @@ class TestCraftPacket:
 
     def test_craft_no_response(self, mocker, capsys):
         """test crafting packet with no response"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
 
         mock_pkt = MagicMock()
         mock_pkt.summary.return_value = "IP / ICMP"
         mock_pkt.__bytes__ = MagicMock(return_value=bytes(28))
 
-        mocker.patch("network.IP", return_value=mock_pkt)
-        mocker.patch("network.ICMP", return_value=MagicMock())
-        mocker.patch("network.sr1", return_value=None)
+        mocker.patch("modes.network.IP", return_value=mock_pkt)
+        mocker.patch("modes.network.ICMP", return_value=MagicMock())
+        mocker.patch("modes.network.sr1", return_value=None)
 
         network.craft_packet("IP(dst='192.0.2.1')/ICMP()")
         captured = capsys.readouterr()
@@ -402,14 +402,14 @@ class TestCraftPacket:
 
     def test_craft_invalid_spec(self, mocker, capsys):
         """test crafting with unsupported spec"""
-        mocker.patch("network._check_root", return_value=True)
+        mocker.patch("modes.network._check_root", return_value=True)
         network.craft_packet("IP(dst='8.8.8.8')/UDP()")
         captured = capsys.readouterr()
         assert "only supports icmp and tcp" in captured.out
 
     def test_craft_scapy_not_available(self, mocker, capsys):
         """test craft when scapy not available"""
-        mocker.patch("network.SCAPY_AVAILABLE", False)
+        mocker.patch("modes.network.SCAPY_AVAILABLE", False)
         network.craft_packet("IP(dst='8.8.8.8')/ICMP()")
         captured = capsys.readouterr()
         assert "scapy not installed" in captured.out

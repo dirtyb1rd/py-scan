@@ -1,5 +1,22 @@
 # py-scan
 
+A modular security scanning toolkit organized into modes.
+
+## Project Structure
+
+```
+py-scan/
+├── main.py          # CLI entry point
+├── modes/           # Scanning modules
+│   ├── scanner.py      # Web discovery
+│   ├── web_check.py    # Security headers
+│   ├── forensics.py    # EXIF & PII analysis
+│   ├── dns_recon.py    # DNS reconnaissance
+│   ├── port_scanner.py # TCP port scanning
+│   └── network.py      # Packet crafting (scapy)
+└── tests/           # Test suite
+```
+
 ## Usage
 
 1. Create virtual environment:

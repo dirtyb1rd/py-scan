@@ -20,7 +20,8 @@ dev = [
     "types-beautifulsoup4==4.12.0.20250516"
 ]
 [tool.setuptools]
-py-modules = ["main", "scanner", "web_check", "forensics", "dns_recon", "port_scanner", "network"]
+py-modules = ["main"]
+packages = ["modes"]
 # avoid errors from build artifacts
 [tool.mypy]
 python_version = "3.13"

@@ -1,5 +1,5 @@
 import socket
-from dns_recon import resolve_dns
+from modes.dns_recon import resolve_dns
 
 
 def test_resolve_dns_success(mocker, capsys):

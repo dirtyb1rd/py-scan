@@ -1,5 +1,5 @@
 from unittest.mock import mock_open, patch, MagicMock
-from port_scanner import scan_ports, load_port_data
+from modes.port_scanner import scan_ports, load_port_data
 
 
 def test_load_port_data_success():
@@ -29,7 +29,7 @@ def test_scan_ports_open(mocker, capsys):
     mock_socket.connect_ex.return_value = 0  # port open
 
     mocker.patch("socket.socket", return_value=mock_socket)
-    mocker.patch("port_scanner.load_port_data", return_value={80: "HTTP"})
+    mocker.patch("modes.port_scanner.load_port_data", return_value={80: "HTTP"})
 
     scan_ports("127.0.0.1", [80])
 
@@ -45,7 +45,7 @@ def test_scan_ports_closed(mocker, capsys):
     mock_socket.connect_ex.return_value = 1  # port closed
 
     mocker.patch("socket.socket", return_value=mock_socket)
-    mocker.patch("port_scanner.load_port_data", return_value={80: "HTTP"})
+    mocker.patch("modes.port_scanner.load_port_data", return_value={80: "HTTP"})
 
     scan_ports("127.0.0.1", [80])
 
