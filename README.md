@@ -55,10 +55,10 @@ py-scan/
 **Security Warning**: Only use on systems you own or have explicit permission to test
 
 11. SSH brute force:
-    - `python3 main.py brute-ssh 192.168.1.10 users.txt pass.txt --delay 1 --stop-on-success`
+    - `python3 main.py brute-ssh 192.168.1.10 data/users.txt data/pass.txt --delay 1 --stop-on-success`
 
 12. SMB brute force:
-    - `python3 main.py brute-smb 192.168.1.10 users.txt pass.txt --delay 0.5`
+    - `python3 main.py brute-smb 192.168.1.10 data/users.txt data/pass.txt --delay 0.5`
 
 13. Generate wordlist:
     - `python3 main.py wordlist "admin,root,user" output.txt --patterns "123,\!,2024"`
