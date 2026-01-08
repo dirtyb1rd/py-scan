@@ -6,6 +6,7 @@ from modes.dns_recon import resolve_dns
 from modes.port_scanner import scan_ports as scan_ports_func
 from modes.network import icmp_ping, tcp_syn_scan, craft_packet
 from modes.brute import ssh_brute, smb_brute, generate_wordlist, quick_check
+from modes.engine import run_dast
 
 app = typer.Typer()
 forensics_app = typer.Typer()
@@ -108,6 +109,21 @@ def wordlist(base: str, output: str, patterns: str = "123,!,2024,2025"):
 def quick_check_services(target: str):
     """quick service reconnaissance to identify open ports"""
     quick_check(target)
+
+
+@app.command()
+def dast(
+    target: str,
+    depth: int = 2,
+    max_pages: int = 50,
+    workers: int = 3,
+    headless: bool = True,
+    output_dir: str = "dast-results",
+):
+    """run async dast scan against target using playwright"""
+    import asyncio
+
+    asyncio.run(run_dast(target, depth, max_pages, workers, headless, output_dir))
 
 
 app.add_typer(forensics_app, name="forensics")

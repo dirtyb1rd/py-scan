@@ -14,7 +14,8 @@ py-scan/
 │   ├── dns_recon.py    # DNS reconnaissance
 │   ├── port_scanner.py # TCP port scanning
 │   ├── brute.py        # SSH Brute force
-│   └── network.py      # Packet crafting (scapy)
+│   ├── network.py      # Packet crafting (scapy)
+│   └── engine.py       # Async DAST engine (playwright)
 └── tests/           # Test suite
 ```
 
@@ -65,6 +66,20 @@ py-scan/
 
 14. Quick service reconnaissance:
     - `python3 main.py quick-check-services 192.168.1.10`
+
+### DAST (Dynamic Application Security Testing)
+**Uses Playwright for browser automation - scans JavaScript-heavy applications**
+
+15. Run DAST scan (async crawling with XSS detection):
+    - `python3 main.py dast https://example.com`
+    - `python3 main.py dast https://example.com --depth 3 --workers 5 --headless false`
+    - `python3 main.py dast https://example.com --max-pages 100 --output-dir ./scan-results`
+
+> Generates HTML report with findings. Report includes:
+> - XSS vulnerabilities (reflected, DOM-based, stored)
+> - Full page HTML capture for evidence
+> - Screenshots of vulnerable pages
+> - Severity classifications (Critical, High, Medium, Low)
 
 ### Forensics
 15. Extract EXIF data:
