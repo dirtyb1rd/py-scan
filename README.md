@@ -1,6 +1,10 @@
 # py-scan
 
-A modular security scanning toolkit organized into modes.
+A modular security scanning toolkit. Applying concepts learned in [SEC542: Web App Penetration Testing and Ethical Hacking](https://www.sans.org/cyber-security-courses/web-app-penetration-testing-ethical-hacking).
+
+- requests + BeautifulSoup (basic discovery)
+- Typer CLI with organized modes/ directory
+- Async DAST (Playwright + asyncio) with basic test suite
 
 ## Project Structure
 
@@ -106,3 +110,8 @@ py-scan/
 
 >Note: All code should pass `./scripts/check.sh` before being committed.
 
+## Roadmap
+
+- [ ] Pre-commit hooks for ruff, mypy, and pytest
+- [ ] Enhanced DAST patterns for additional vulnerability classes
+- [ ] Functional directory reorganization (web/, network/, forensics/, exploit/)
